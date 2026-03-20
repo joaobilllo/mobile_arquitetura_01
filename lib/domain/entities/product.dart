@@ -7,6 +7,7 @@ class Product {
     required this.image,
     required this.rating,
     required this.ratingCount,
+    this.favorite = false,
   });
 
   final int id;
@@ -16,4 +17,18 @@ class Product {
   final String image;
   final double rating;
   final int ratingCount;
+  final bool favorite;
+
+  Product copyWith({bool? favorite}) {
+    return Product(
+      id: id,
+      title: title,
+      price: price,
+      description: description,
+      image: image,
+      rating: rating,
+      ratingCount: ratingCount,
+      favorite: favorite ?? this.favorite,
+    );
+  }
 }

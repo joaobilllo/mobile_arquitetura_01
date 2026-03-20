@@ -13,6 +13,8 @@ class ProductController extends ChangeNotifier {
   bool isLoading = false;
   String? errorMessage;
 
+  int get favoriteCount => products.where((product) => product.favorite).length;
+
   Future<void> loadProducts() async {
     isLoading = true;
     errorMessage = null;
@@ -28,5 +30,14 @@ class ProductController extends ChangeNotifier {
       isLoading = false;
       notifyListeners();
     }
+  }
+
+  void toggleFavorite(int productId) {
+    products = products
+        .map((product) => product.id == productId
+            ? product.copyWith(favorite: !product.favorite)
+            : product)
+        .toList(growable: false);
+    notifyListeners();
   }
 }

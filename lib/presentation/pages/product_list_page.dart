@@ -25,6 +25,18 @@ class _ProductListPageState extends State<ProductListPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Produtos'),
+        actions: [
+          Consumer<ProductController>(
+            builder: (_, controller, __) => Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Chip(
+                avatar: const Icon(Icons.star_rate_rounded,
+                    size: 18, color: Colors.amber),
+                label: Text('${controller.favoriteCount}'),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Consumer<ProductController>(
         builder: (_, controller, __) {
@@ -65,9 +77,14 @@ class _ProductListPageState extends State<ProductListPage> {
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               itemCount: controller.products.length,
-              itemBuilder: (_, index) => ProductCard(
-                product: controller.products[index],
-              ),
+              itemBuilder: (_, index) {
+                final product = controller.products[index];
+                return ProductCard(
+                  product: product,
+                  onToggleFavorite: () =>
+                      controller.toggleFavorite(product.id),
+                );
+              },
             ),
           );
         },

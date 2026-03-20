@@ -3,9 +3,14 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/product.dart';
 
 class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.product});
+  const ProductCard({
+    super.key,
+    required this.product,
+    required this.onToggleFavorite,
+  });
 
   final Product product;
+  final VoidCallback onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +69,20 @@ class ProductCard extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            IconButton(
+              onPressed: onToggleFavorite,
+              icon: Icon(
+                product.favorite
+                    ? Icons.star_rounded
+                    : Icons.star_border_rounded,
+                color: product.favorite
+                    ? Colors.amber.shade700
+                    : Colors.grey,
+              ),
+              tooltip: product.favorite
+                  ? 'Remover dos favoritos'
+                  : 'Adicionar aos favoritos',
             ),
           ],
         ),

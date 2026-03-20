@@ -9,6 +9,7 @@ class ProductModel extends Product {
     required super.image,
     required super.rating,
     required super.ratingCount,
+    super.favorite = false,
   });
 
   factory ProductModel.fromMap(Map<String, dynamic> map) {
@@ -21,6 +22,7 @@ class ProductModel extends Product {
       image: map['image'] as String,
       rating: (rating?['rate'] as num?)?.toDouble() ?? 0,
       ratingCount: (rating?['count'] as num?)?.toInt() ?? 0,
+      favorite: false,
     );
   }
 }
