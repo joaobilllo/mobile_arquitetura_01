@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../controllers/product_controller.dart';
+import 'product_detail_page.dart';
 import '../widgets/product_card.dart';
 
 class ProductListPage extends StatefulWidget {
@@ -83,6 +84,14 @@ class _ProductListPageState extends State<ProductListPage> {
                   product: product,
                   onToggleFavorite: () =>
                       controller.toggleFavorite(product.id),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProductDetailPage(product: product),
+                      ),
+                    );
+                  },
                 );
               },
             ),

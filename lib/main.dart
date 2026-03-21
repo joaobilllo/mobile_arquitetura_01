@@ -6,6 +6,7 @@ import 'data/datasources/product_remote_datasource.dart';
 import 'data/repositories/product_repository_impl.dart';
 import 'domain/usecases/get_products.dart';
 import 'presentation/controllers/product_controller.dart';
+import 'presentation/pages/home_page.dart';
 import 'presentation/pages/product_list_page.dart';
 
 void main() {
@@ -33,7 +34,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
           useMaterial3: true,
         ),
-        home: const ProductListPage(),
+        home: const HomePage(),
       ),
     );
   }
