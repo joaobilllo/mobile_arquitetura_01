@@ -26,7 +26,7 @@ class ProductDetailPage extends StatelessWidget {
                   width: 220,
                   height: 220,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, error, stackTrace) => Container(
                     width: 220,
                     height: 220,
                     color: Colors.grey.shade200,

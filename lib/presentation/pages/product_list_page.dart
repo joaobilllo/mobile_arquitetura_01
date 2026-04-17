@@ -28,7 +28,7 @@ class _ProductListPageState extends State<ProductListPage> {
         title: const Text('Produtos'),
         actions: [
           Consumer<ProductController>(
-            builder: (_, controller, __) => Padding(
+            builder: (_, controller, child) => Padding(
               padding: const EdgeInsets.only(right: 12),
               child: Chip(
                 avatar: const Icon(Icons.star_rate_rounded,
@@ -40,7 +40,7 @@ class _ProductListPageState extends State<ProductListPage> {
         ],
       ),
       body: Consumer<ProductController>(
-        builder: (_, controller, __) {
+        builder: (_, controller, child) {
           if (controller.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
