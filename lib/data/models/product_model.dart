@@ -25,4 +25,28 @@ class ProductModel extends Product {
       favorite: false,
     );
   }
+
+  factory ProductModel.fromEntity(Product product) {
+    return ProductModel(
+      id: product.id,
+      title: product.title,
+      price: product.price,
+      description: product.description,
+      image: product.image,
+      rating: product.rating,
+      ratingCount: product.ratingCount,
+      favorite: product.favorite,
+    );
+  }
+
+  Map<String, dynamic> toMap({bool includeId = true}) {
+    return <String, dynamic>{
+      if (includeId) 'id': id,
+      'title': title,
+      'price': price,
+      'description': description,
+      'image': image,
+      'category': 'general',
+    };
+  }
 }

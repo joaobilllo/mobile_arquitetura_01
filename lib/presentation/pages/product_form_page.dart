@@ -1,27 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../models/product.dart';
-import '../services/product_service.dart';
-import '../widgets/product_text_field.dart';
+import '../../domain/entities/product.dart';
+import '../controllers/product_controller.dart';
 
-class ProductFormScreen extends StatefulWidget {
-  const ProductFormScreen({super.key, this.product});
+class ProductFormPage extends StatefulWidget {
+  const ProductFormPage({super.key, this.product});
 
   final Product? product;
 
   @override
-  State<ProductFormScreen> createState() => _ProductFormScreenState();
+  State<ProductFormPage> createState() => _ProductFormPageState();
 }
 
-class _ProductFormScreenState extends State<ProductFormScreen> {
+class _ProductFormPageState extends State<ProductFormPage> {
   final _formKey = GlobalKey<FormState>();
-  final _service = ProductService();
 
-  late final TextEditingController _nameController;
+  late final TextEditingController _titleController;
   late final TextEditingController _priceController;
   late final TextEditingController _descriptionController;
   late final TextEditingController _imageController;
-  late final TextEditingController _categoryController;
 
   bool _isSaving = false;
 
@@ -31,22 +29,20 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   void initState() {
     super.initState();
     final product = widget.product;
-    _nameController = TextEditingController(text: product?.name ?? '');
+    _titleController = TextEditingController(text: product?.title ?? '');
     _priceController =
         TextEditingController(text: product?.price.toString() ?? '');
     _descriptionController =
         TextEditingController(text: product?.description ?? '');
-    _imageController = TextEditingController(text: product?.imageUrl ?? '');
-    _categoryController = TextEditingController(text: product?.category ?? '');
+    _imageController = TextEditingController(text: product?.image ?? '');
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _titleController.dispose();
     _priceController.dispose();
     _descriptionController.dispose();
     _imageController.dispose();
-    _categoryController.dispose();
     super.dispose();
   }
 
@@ -56,33 +52,45 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       return;
     }
 
-    final value = Product(
-      id: widget.product?.id,
-      name: _nameController.text.trim(),
+    final oldProduct = widget.product;
+    final product = Product(
+      id: oldProduct?.id ?? 0,
+      title: _titleController.text.trim(),
       price: double.parse(_priceController.text.trim().replaceAll(',', '.')),
       description: _descriptionController.text.trim(),
-      imageUrl: _imageController.text.trim(),
-      category: _categoryController.text.trim(),
+      image: _imageController.text.trim(),
+      rating: oldProduct?.rating ?? 0,
+      ratingCount: oldProduct?.ratingCount ?? 0,
+      favorite: oldProduct?.favorite ?? false,
     );
 
     setState(() => _isSaving = true);
+
     try {
-      final saved = _isEditing
-          ? await _service.updateProduct(value)
-          : await _service.addProduct(value);
+      final controller = context.read<ProductController>();
+      if (_isEditing) {
+        await controller.updateProduct(product);
+      } else {
+        await controller.addProduct(product);
+      }
 
       if (!mounted) {
         return;
       }
 
-      Navigator.pop(context, saved);
-    } catch (error) {
+      Navigator.pop(context, true);
+    } catch (_) {
       if (!mounted) {
         return;
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Falha ao salvar produto: $error')),
+        SnackBar(
+          content: Text(
+            context.read<ProductController>().errorMessage ??
+                'Falha ao salvar produto',
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -102,36 +110,42 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            ProductTextField(
-              controller: _nameController,
-              label: 'Nome',
+            TextFormField(
+              controller: _titleController,
+              decoration: const InputDecoration(
+                labelText: 'Nome',
+                border: OutlineInputBorder(),
+              ),
               validator: _requiredValidator,
             ),
             const SizedBox(height: 12),
-            ProductTextField(
+            TextFormField(
               controller: _priceController,
-              label: 'Preco',
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                labelText: 'Preco',
+                border: OutlineInputBorder(),
+              ),
               validator: _priceValidator,
             ),
             const SizedBox(height: 12),
-            ProductTextField(
+            TextFormField(
               controller: _descriptionController,
-              label: 'Descricao',
               maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: 'Descricao',
+                border: OutlineInputBorder(),
+              ),
               validator: _requiredValidator,
             ),
             const SizedBox(height: 12),
-            ProductTextField(
+            TextFormField(
               controller: _imageController,
-              label: 'URL da imagem',
-              validator: _requiredValidator,
-            ),
-            const SizedBox(height: 12),
-            ProductTextField(
-              controller: _categoryController,
-              label: 'Categoria',
+              decoration: const InputDecoration(
+                labelText: 'URL da imagem',
+                border: OutlineInputBorder(),
+              ),
               validator: _requiredValidator,
             ),
             const SizedBox(height: 24),

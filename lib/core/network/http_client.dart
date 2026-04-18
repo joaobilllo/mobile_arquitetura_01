@@ -28,6 +28,42 @@ class HttpClient {
     throw const ServerException('Resposta inesperada do servidor');
   }
 
+  Future<Map<String, dynamic>> postJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    final responseBody = await _send(
+      method: 'POST',
+      path: path,
+      body: body,
+    );
+    final decoded = jsonDecode(responseBody);
+    if (decoded is Map<String, dynamic>) {
+      return decoded;
+    }
+    throw const ServerException('Resposta inesperada do servidor');
+  }
+
+  Future<Map<String, dynamic>> putJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    final responseBody = await _send(
+      method: 'PUT',
+      path: path,
+      body: body,
+    );
+    final decoded = jsonDecode(responseBody);
+    if (decoded is Map<String, dynamic>) {
+      return decoded;
+    }
+    throw const ServerException('Resposta inesperada do servidor');
+  }
+
+  Future<void> delete(String path) async {
+    await _send(method: 'DELETE', path: path);
+  }
+
   Future<String> _get(String path) async {
     final uri = Uri.parse('$_baseUrl$path');
     final response = await _client.get(uri);
@@ -38,6 +74,41 @@ class HttpClient {
 
     throw ServerException(
       'Falha ao buscar dados (status ${response.statusCode})',
+    );
+  }
+
+  Future<String> _send({
+    required String method,
+    required String path,
+    Map<String, dynamic>? body,
+  }) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    late final http.Response response;
+
+    if (method == 'POST') {
+      response = await _client.post(
+        uri,
+        headers: const {'Content-Type': 'application/json'},
+        body: jsonEncode(body ?? const <String, dynamic>{}),
+      );
+    } else if (method == 'PUT') {
+      response = await _client.put(
+        uri,
+        headers: const {'Content-Type': 'application/json'},
+        body: jsonEncode(body ?? const <String, dynamic>{}),
+      );
+    } else if (method == 'DELETE') {
+      response = await _client.delete(uri);
+    } else {
+      throw const ServerException('Metodo HTTP nao suportado');
+    }
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return response.body.isEmpty ? '{}' : response.body;
+    }
+
+    throw ServerException(
+      'Falha na requisicao $method (status ${response.statusCode})',
     );
   }
 

@@ -2,12 +2,23 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/errors/exceptions.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/usecases/add_product.dart';
+import '../../domain/usecases/delete_product.dart';
 import '../../domain/usecases/get_products.dart';
+import '../../domain/usecases/update_product.dart';
 
 class ProductController extends ChangeNotifier {
-  ProductController(this.getProductsUseCase);
+  ProductController({
+    required this.getProductsUseCase,
+    required this.addProductUseCase,
+    required this.updateProductUseCase,
+    required this.deleteProductUseCase,
+  });
 
   final GetProducts getProductsUseCase;
+  final AddProduct addProductUseCase;
+  final UpdateProduct updateProductUseCase;
+  final DeleteProduct deleteProductUseCase;
 
   List<Product> products = const [];
   bool isLoading = false;
@@ -39,5 +50,67 @@ class ProductController extends ChangeNotifier {
             : product)
         .toList(growable: false);
     notifyListeners();
+  }
+
+  Future<void> addProduct(Product product) async {
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      final createdProduct = await addProductUseCase(product);
+      products = [createdProduct, ...products];
+      notifyListeners();
+    } on ServerException catch (e) {
+      errorMessage = e.message;
+      notifyListeners();
+      rethrow;
+    } catch (_) {
+      errorMessage = 'Erro inesperado ao cadastrar produto';
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> updateProduct(Product product) async {
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      final updatedProduct = await updateProductUseCase(product);
+      products = products
+          .map((current) =>
+              current.id == product.id ? updatedProduct : current)
+          .toList(growable: false);
+      notifyListeners();
+    } on ServerException catch (e) {
+      errorMessage = e.message;
+      notifyListeners();
+      rethrow;
+    } catch (_) {
+      errorMessage = 'Erro inesperado ao atualizar produto';
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> deleteProduct(int productId) async {
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      await deleteProductUseCase(productId);
+      products = products
+          .where((product) => product.id != productId)
+          .toList(growable: false);
+      notifyListeners();
+    } on ServerException catch (e) {
+      errorMessage = e.message;
+      notifyListeners();
+      rethrow;
+    } catch (_) {
+      errorMessage = 'Erro inesperado ao excluir produto';
+      notifyListeners();
+      rethrow;
+    }
   }
 }

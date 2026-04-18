@@ -1,0 +1,133 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+left to right direction
+
+package "core" {
+  class HttpClient {
+    - _client: http.Client
+    + getJson(path: String): Future<Map<String, dynamic>>
+    + getJsonList(path: String): Future<List<dynamic>>
+    + postJson(path: String, body: Map<String, dynamic>): Future<Map<String, dynamic>>
+    + putJson(path: String, body: Map<String, dynamic>): Future<Map<String, dynamic>>
+    + delete(path: String): Future<void>
+    + close(): void
+  }
+
+  class ServerException {
+    + message: String
+  }
+}
+
+package "domain" {
+  class Product {
+    + id: int
+    + title: String
+    + price: double
+    + description: String
+    + image: String
+    + rating: double
+    + ratingCount: int
+    + favorite: bool
+    + copyWith(favorite: bool?): Product
+  }
+
+  interface ProductRepository {
+    + fetchProducts(): Future<List<Product>>
+    + addProduct(product: Product): Future<Product>
+    + updateProduct(product: Product): Future<Product>
+    + deleteProduct(id: int): Future<void>
+  }
+
+  class GetProducts {
+    + call(): Future<List<Product>>
+  }
+
+  class AddProduct {
+    + call(product: Product): Future<Product>
+  }
+
+  class UpdateProduct {
+    + call(product: Product): Future<Product>
+  }
+
+  class DeleteProduct {
+    + call(id: int): Future<void>
+  }
+}
+
+package "data" {
+  class ProductModel {
+    + fromMap(map: Map<String, dynamic>): ProductModel
+    + fromEntity(product: Product): ProductModel
+    + toMap(includeId: bool): Map<String, dynamic>
+  }
+
+  interface ProductRemoteDataSource {
+    + fetchProducts(): Future<List<ProductModel>>
+    + addProduct(product: Product): Future<ProductModel>
+    + updateProduct(product: Product): Future<ProductModel>
+    + deleteProduct(id: int): Future<void>
+  }
+
+  class ProductRemoteDataSourceImpl {
+    - client: HttpClient
+  }
+
+  class ProductRepositoryImpl {
+    - remoteDataSource: ProductRemoteDataSource
+  }
+}
+
+package "presentation" {
+  class ProductController {
+    + products: List<Product>
+    + isLoading: bool
+    + errorMessage: String?
+    + favoriteCount: int
+    + loadProducts(): Future<void>
+    + toggleFavorite(productId: int): void
+    + addProduct(product: Product): Future<void>
+    + updateProduct(product: Product): Future<void>
+    + deleteProduct(productId: int): Future<void>
+  }
+
+  class HomePage
+  class ProductListPage
+  class ProductDetailPage
+  class ProductFormPage
+  class ProductCard
+}
+
+class MyApp
+
+ProductModel --|> Product
+ProductRepositoryImpl ..|> ProductRepository
+ProductRemoteDataSourceImpl ..|> ProductRemoteDataSource
+
+ProductRepositoryImpl --> ProductRemoteDataSource : uses
+ProductRemoteDataSourceImpl --> HttpClient : uses
+ProductRemoteDataSourceImpl --> ProductModel : creates
+
+GetProducts --> ProductRepository : depends on
+AddProduct --> ProductRepository : depends on
+UpdateProduct --> ProductRepository : depends on
+DeleteProduct --> ProductRepository : depends on
+
+ProductController --> GetProducts : depends on
+ProductController --> AddProduct : depends on
+ProductController --> UpdateProduct : depends on
+ProductController --> DeleteProduct : depends on
+ProductController --> Product : manages list
+
+MyApp --> ProductController : provides
+HomePage --> ProductListPage : navigates
+ProductListPage --> ProductController : consumes
+ProductListPage --> ProductCard : composes
+ProductListPage --> ProductDetailPage : navigates
+ProductListPage --> ProductFormPage : navigates
+ProductDetailPage --> Product : displays
+ProductFormPage --> ProductController : invokes CRUD
+ProductCard --> Product : renders
+
+@enduml

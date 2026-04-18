@@ -8,11 +8,15 @@ class ProductCard extends StatelessWidget {
     required this.product,
     required this.onToggleFavorite,
     required this.onTap,
+    required this.onEdit,
+    required this.onDelete,
   });
 
   final Product product;
   final VoidCallback onToggleFavorite;
   final VoidCallback onTap;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +92,25 @@ class ProductCard extends StatelessWidget {
                 tooltip: product.favorite
                     ? 'Remover dos favoritos'
                     : 'Adicionar aos favoritos',
+              ),
+              PopupMenuButton<String>(
+                onSelected: (value) {
+                  if (value == 'edit') {
+                    onEdit();
+                  } else if (value == 'delete') {
+                    onDelete();
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Text('Editar'),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Text('Excluir'),
+                  ),
+                ],
               ),
             ],
           ),
