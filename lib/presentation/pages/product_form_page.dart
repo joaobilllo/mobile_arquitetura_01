@@ -19,7 +19,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
   late final TextEditingController _titleController;
   late final TextEditingController _priceController;
   late final TextEditingController _descriptionController;
-  late final TextEditingController _imageController;
+  late final TextEditingController _thumbnailController;
 
   bool _isSaving = false;
 
@@ -34,7 +34,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
         TextEditingController(text: product?.price.toString() ?? '');
     _descriptionController =
         TextEditingController(text: product?.description ?? '');
-    _imageController = TextEditingController(text: product?.image ?? '');
+    _thumbnailController =
+      TextEditingController(text: product?.thumbnail ?? '');
   }
 
   @override
@@ -42,7 +43,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
     _titleController.dispose();
     _priceController.dispose();
     _descriptionController.dispose();
-    _imageController.dispose();
+    _thumbnailController.dispose();
     super.dispose();
   }
 
@@ -58,9 +59,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
       title: _titleController.text.trim(),
       price: double.parse(_priceController.text.trim().replaceAll(',', '.')),
       description: _descriptionController.text.trim(),
-      image: _imageController.text.trim(),
+      thumbnail: _thumbnailController.text.trim(),
       rating: oldProduct?.rating ?? 0,
       ratingCount: oldProduct?.ratingCount ?? 0,
+      brand: oldProduct?.brand ?? 'Sem marca',
+      category: oldProduct?.category ?? 'geral',
+      stock: oldProduct?.stock ?? 0,
       favorite: oldProduct?.favorite ?? false,
     );
 
@@ -141,9 +145,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
             ),
             const SizedBox(height: 12),
             TextFormField(
-              controller: _imageController,
+              controller: _thumbnailController,
               decoration: const InputDecoration(
-                labelText: 'URL da imagem',
+                labelText: 'URL do thumbnail',
                 border: OutlineInputBorder(),
               ),
               validator: _requiredValidator,

@@ -34,7 +34,7 @@ class ProductCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Image.network(
-                  product.image,
+                  product.thumbnail,
                   width: 96,
                   height: 96,
                   fit: BoxFit.cover,
@@ -71,7 +71,7 @@ class ProductCard extends StatelessWidget {
                         const Icon(Icons.star_rate_rounded,
                             color: Colors.amber, size: 18),
                         Text(
-                          '${product.rating.toStringAsFixed(1)} (${product.ratingCount})',
+                          '${product.rating.toStringAsFixed(1)} | Estoque ${product.stock}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],

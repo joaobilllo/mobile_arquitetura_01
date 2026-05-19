@@ -1,6 +1,6 @@
 # mobile_arquitetura_01
 
-Aplicação Flutter que consome a FakeStore API (`https://fakestoreapi.com/products`), organizada em camadas (presentation, domain, data, core). O projeto foi evoluído em duas atividades distintas descritas abaixo.
+Aplicacao Flutter com autenticacao DummyJSON e listagem de produtos, organizada em camadas (presentation, domain, data, core). O projeto foi evoluido em atividades descritas abaixo.
 
 ## Arquitetura
 - **core**: utilidades comuns (HTTP client, exceções).
@@ -18,19 +18,29 @@ lib/
 ```
 
 ## Atividade 1 — Estado e Favoritos
-- Lista produtos da FakeStore API.
+- Lista produtos da API DummyJSON.
 - Gerenciamento de estado com **Provider/ChangeNotifier**.
 - Toggle de favorito por produto e contador no AppBar da lista.
 - Estados de carregamento, erro e vazio com atualização automática.
 
-## Atividade 2 — Navegação em Múltiplas Telas
-- Fluxo: **Tela inicial → Tela de produtos → Tela de detalhes**.
-- Tela inicial com botão para acessar a listagem.
-- Tela de produtos mantém consumo da Fake API e favoritos.
-- Ao tocar em um item, abre tela de detalhes exibindo nome, preço, descrição, imagem, avaliação e status de favorito.
-- Navegação com `Navigator.push` e retorno com o back padrão (`Navigator.pop`).
+## Atividade 2 — Navegacao em Multiplas Telas
+- Fluxo: **Login → Tela de produtos → Tela de detalhes**.
+- Tela de login com validacao de campos e autenticacao na DummyJSON.
+- Tela de produtos consome `/products` e mantem favoritos.
+- Ao tocar em um item, abre detalhes via `/products/{id}` exibindo dados do produto.
+- Navegacao com `Navigator.push` e retorno com `Navigator.pop`.
 
-### Questionário (Atividade 2)
+## Autenticacao DummyJSON
+- Rota de login: `POST /auth/login`.
+- Sessao salva com token em `shared_preferences`.
+- Perfil do usuario via `GET /auth/me`.
+- Logout limpa a sessao.
+
+Credenciais de teste (DummyJSON):
+- Usuario: `emilys`
+- Senha: `emilyspass`
+
+### Questionario (Atividade 2)
 1) Estrutura antes das novas telas: app de uma tela listando produtos da FakeStore, com Provider/ChangeNotifier gerenciando carregamento/erro/favoritos.
 2) Fluxo após navegação: Tela inicial → Tela de produtos → Tela de detalhes (push) e retorno com back/pop.
 3) Papel do `Navigator.push()`: empilhar uma nova rota (ex.: da home para produtos; da lista para detalhes) e navegar para a próxima tela.
@@ -41,7 +51,7 @@ lib/
 8) Dificuldades: encaixar a navegação sem quebrar o estado existente, passar todos os dados necessários e manter o toggle de favoritos funcionando após o refactor.
 
 ## Como executar
-1) Instale dependências: `flutter pub get`
+1) Instale dependencias: `flutter pub get`
 2) Rode o app: `flutter run`
 
 ## Testes

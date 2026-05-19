@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../domain/entities/product.dart';
 import '../controllers/product_controller.dart';
+import '../controllers/session_controller.dart';
 import 'product_detail_page.dart';
 import 'product_form_page.dart';
+import 'profile_page.dart';
 import '../widgets/product_card.dart';
 
 class ProductListPage extends StatefulWidget {
@@ -25,10 +27,45 @@ class _ProductListPageState extends State<ProductListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final session = context.watch<SessionController>();
+    final user = session.user;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Produtos'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Produtos'),
+            if (user != null)
+              Text(
+                user.displayName,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
+        ),
         actions: [
+          if (user != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: CircleAvatar(
+                radius: 16,
+                backgroundImage:
+                    user.image.isEmpty ? null : NetworkImage(user.image),
+                child: user.image.isEmpty
+                    ? const Icon(Icons.person, size: 16)
+                    : null,
+              ),
+            ),
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ProfilePage()),
+              );
+            },
+            icon: const Icon(Icons.person_outline),
+            tooltip: 'Perfil',
+          ),
           Consumer<ProductController>(
             builder: (_, controller, child) => Padding(
               padding: const EdgeInsets.only(right: 12),
@@ -38,6 +75,11 @@ class _ProductListPageState extends State<ProductListPage> {
                 label: Text('${controller.favoriteCount}'),
               ),
             ),
+          ),
+          IconButton(
+            onPressed: () => context.read<SessionController>().logout(),
+            icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
           ),
         ],
       ),
@@ -92,7 +134,10 @@ class _ProductListPageState extends State<ProductListPage> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => ProductDetailPage(product: product),
+                        builder: (_) => ProductDetailPage(
+                          productId: product.id,
+                          title: product.title,
+                        ),
                       ),
                     );
                   },

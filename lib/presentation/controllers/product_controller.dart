@@ -5,17 +5,20 @@ import '../../domain/entities/product.dart';
 import '../../domain/usecases/add_product.dart';
 import '../../domain/usecases/delete_product.dart';
 import '../../domain/usecases/get_products.dart';
+import '../../domain/usecases/get_product_by_id.dart';
 import '../../domain/usecases/update_product.dart';
 
 class ProductController extends ChangeNotifier {
   ProductController({
     required this.getProductsUseCase,
+    required this.getProductByIdUseCase,
     required this.addProductUseCase,
     required this.updateProductUseCase,
     required this.deleteProductUseCase,
   });
 
   final GetProducts getProductsUseCase;
+  final GetProductById getProductByIdUseCase;
   final AddProduct addProductUseCase;
   final UpdateProduct updateProductUseCase;
   final DeleteProduct deleteProductUseCase;
@@ -41,6 +44,18 @@ class ProductController extends ChangeNotifier {
       isLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<Product> fetchProductById(int productId) async {
+    final fetched = await getProductByIdUseCase(productId);
+    final cached = products
+        .cast<Product?>()
+        .firstWhere((product) => product?.id == productId, orElse: () => null);
+    if (cached == null) {
+      return fetched;
+    }
+
+    return fetched.copyWith(favorite: cached.favorite);
   }
 
   void toggleFavorite(int productId) {

@@ -6,22 +6,27 @@ class ProductModel extends Product {
     required super.title,
     required super.price,
     required super.description,
-    required super.image,
+    required super.thumbnail,
     required super.rating,
     required super.ratingCount,
+    required super.brand,
+    required super.category,
+    required super.stock,
     super.favorite = false,
   });
 
   factory ProductModel.fromMap(Map<String, dynamic> map) {
-    final rating = map['rating'] as Map<String, dynamic>?;
     return ProductModel(
       id: (map['id'] as num).toInt(),
       title: (map['title'] as String).trim(),
       price: (map['price'] as num).toDouble(),
       description: (map['description'] as String).trim(),
-      image: map['image'] as String,
-      rating: (rating?['rate'] as num?)?.toDouble() ?? 0,
-      ratingCount: (rating?['count'] as num?)?.toInt() ?? 0,
+      thumbnail: (map['thumbnail'] as String?)?.trim() ?? '',
+      rating: (map['rating'] as num?)?.toDouble() ?? 0,
+      ratingCount: 0,
+      brand: (map['brand'] as String?)?.trim() ?? 'Sem marca',
+      category: (map['category'] as String?)?.trim() ?? 'geral',
+      stock: (map['stock'] as num?)?.toInt() ?? 0,
       favorite: false,
     );
   }
@@ -32,9 +37,12 @@ class ProductModel extends Product {
       title: product.title,
       price: product.price,
       description: product.description,
-      image: product.image,
+      thumbnail: product.thumbnail,
       rating: product.rating,
       ratingCount: product.ratingCount,
+      brand: product.brand,
+      category: product.category,
+      stock: product.stock,
       favorite: product.favorite,
     );
   }
@@ -45,8 +53,10 @@ class ProductModel extends Product {
       'title': title,
       'price': price,
       'description': description,
-      'image': image,
-      'category': 'general',
+      'thumbnail': thumbnail,
+      'category': category,
+      'brand': brand,
+      'stock': stock,
     };
   }
 }

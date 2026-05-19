@@ -11,6 +11,11 @@ class ProductRepositoryImpl implements ProductRepository {
   Future<List<Product>> fetchProducts() => remoteDataSource.fetchProducts();
 
   @override
+  Future<Product> fetchProductById(int id) {
+    return remoteDataSource.fetchProductById(id);
+  }
+
+  @override
   Future<Product> addProduct(Product product) {
     return remoteDataSource.addProduct(product);
   }

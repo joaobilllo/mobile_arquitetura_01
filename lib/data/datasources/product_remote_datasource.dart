@@ -4,6 +4,7 @@ import '../models/product_model.dart';
 
 abstract class ProductRemoteDataSource {
   Future<List<ProductModel>> fetchProducts();
+  Future<ProductModel> fetchProductById(int id);
   Future<ProductModel> addProduct(Product product);
   Future<ProductModel> updateProduct(Product product);
   Future<void> deleteProduct(int id);
@@ -16,11 +17,22 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
 
   @override
   Future<List<ProductModel>> fetchProducts() async {
-    final result = await client.getJsonList('/products');
-    return result
-        .whereType<Map<String, dynamic>>()
-        .map(ProductModel.fromMap)
-        .toList(growable: false);
+    final result = await client.getJson('/products');
+    final products = result['products'];
+    if (products is List<dynamic>) {
+      return products
+          .whereType<Map<String, dynamic>>()
+          .map(ProductModel.fromMap)
+          .toList(growable: false);
+    }
+
+    return const [];
+  }
+
+  @override
+  Future<ProductModel> fetchProductById(int id) async {
+    final result = await client.getJson('/products/$id');
+    return ProductModel.fromMap(result);
   }
 
   @override
